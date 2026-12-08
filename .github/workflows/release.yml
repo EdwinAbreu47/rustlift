@@ -20,7 +20,7 @@ jobs:
       - uses: PyO3/maturin-action@v1
         with:
           target: ${{ matrix.target }}
-          args: --release --out dist --manifest-path bindings/python/Cargo.toml
+          args: --release --out dist --find-interpreter --manifest-path bindings/python/Cargo.toml
           sccache: "true"
           manylinux: auto
       - uses: actions/upload-artifact@v4
@@ -32,10 +32,13 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: PyO3/maturin-action@v1
         with:
           target: x64
-          args: --release --out dist --manifest-path bindings/python/Cargo.toml
+          args: --release --out dist --find-interpreter --manifest-path bindings/python/Cargo.toml
       - uses: actions/upload-artifact@v4
         with:
           name: wheels-windows-x64
@@ -48,10 +51,13 @@ jobs:
         target: [x86_64, aarch64]
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: PyO3/maturin-action@v1
         with:
           target: ${{ matrix.target }}
-          args: --release --out dist --manifest-path bindings/python/Cargo.toml
+          args: --release --out dist --find-interpreter --manifest-path bindings/python/Cargo.toml
       - uses: actions/upload-artifact@v4
         with:
           name: wheels-macos-${{ matrix.target }}
