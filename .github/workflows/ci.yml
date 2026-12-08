@@ -46,7 +46,7 @@ jobs:
       - name: Build and install rustlift
         run: |
           maturin build --release --out dist --manifest-path bindings/python/Cargo.toml
-          pip install dist/*.whl
+          pip install --no-index --find-links dist rustlift
       - name: Install local integrations
         run: pip install --no-deps -e integrations/django -e integrations/django-rest-framework
       - name: Run pytest
