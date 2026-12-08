@@ -15,11 +15,7 @@ pub fn query_json_bytes(db_path: &str, sql: &str) -> Result<Vec<u8>> {
         .prepare(sql)
         .map_err(|e| RustLiftError::InvalidInput(format!("sqlite prepare error: {e}")))?;
 
-    let col_names: Vec<String> = stmt
-        .column_names()
-        .into_iter()
-        .map(str::to_owned)
-        .collect();
+    let col_names: Vec<String> = stmt.column_names().into_iter().map(str::to_owned).collect();
 
     let mut buf = Vec::with_capacity(4096);
     {
@@ -42,8 +38,7 @@ pub fn query_json_bytes(db_path: &str, sql: &str) -> Result<Vec<u8>> {
             })
             .map_err(|e| RustLiftError::SerializationError(e.to_string()))?;
         }
-        SerializeSeq::end(seq)
-            .map_err(|e| RustLiftError::SerializationError(e.to_string()))?;
+        SerializeSeq::end(seq).map_err(|e| RustLiftError::SerializationError(e.to_string()))?;
     }
     buf.flush()
         .map_err(|e| RustLiftError::SerializationError(e.to_string()))?;
@@ -52,7 +47,7 @@ pub fn query_json_bytes(db_path: &str, sql: &str) -> Result<Vec<u8>> {
 
 /// Executes a PostgreSQL query and writes rows directly as a JSON array into `Vec<u8>`.
 pub fn postgres_query_json_bytes(dsn: &str, sql: &str) -> Result<Vec<u8>> {
-    use postgres::{Client, NoTls, types::Type};
+    use postgres::{types::Type, Client, NoTls};
 
     let mut client = Client::connect(dsn, NoTls)
         .map_err(|e| RustLiftError::InvalidInput(format!("postgres connect error: {e}")))?;
@@ -149,8 +144,8 @@ impl<'a> serde::Serialize for PgRowSerialize<'a> {
 pub fn mysql_query_json_bytes(url: &str, sql: &str) -> Result<Vec<u8>> {
     use mysql::{prelude::Queryable, Pool, Value as MyVal};
 
-    let pool = Pool::new(url)
-        .map_err(|e| RustLiftError::InvalidInput(format!("mysql url error: {e}")))?;
+    let pool =
+        Pool::new(url).map_err(|e| RustLiftError::InvalidInput(format!("mysql url error: {e}")))?;
     let mut conn = pool
         .get_conn()
         .map_err(|e| RustLiftError::InvalidInput(format!("mysql connect error: {e}")))?;
@@ -246,8 +241,8 @@ impl<'a> serde::Serialize for SqliteValSerialize<'a> {
                 }
             }
             ValueRef::Text(t) => {
-                let s = std::str::from_utf8(t)
-                    .map_err(|e| serde::ser::Error::custom(e.to_string()))?;
+                let s =
+                    std::str::from_utf8(t).map_err(|e| serde::ser::Error::custom(e.to_string()))?;
                 serializer.serialize_str(s)
             }
             ValueRef::Blob(b) => serializer.serialize_bytes(b),
