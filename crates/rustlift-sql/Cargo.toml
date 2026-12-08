@@ -6,7 +6,7 @@ license.workspace = true
 description = "Direct SQLite-to-JSON byte stream engine for RustLift."
 
 [dependencies]
-mysql = "25.0"
+mysql = { version = "25.0", default-features = false, features = ["minimal"] }
 postgres = "0.19"
 rusqlite.workspace = true
 rustlift-core.workspace = true
