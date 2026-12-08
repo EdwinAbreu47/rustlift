@@ -1,0 +1,9 @@
+[package]
+name = "rustlift-parallel"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Threshold-aware parallel execution engine for RustLift powered by Rayon."
+
+[dependencies]
+rayon.workspace = true

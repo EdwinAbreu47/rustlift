@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RustLift — Universal High-Performance Engine Powered by Rust</title>
+  <meta name="description" content="Acelera Python, Django y Django REST Framework con un motor nativo en Rust sin reescribir tu aplicación." />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --border: #334155;
+      --code-bg: #020617;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Navbar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .brand span { color: var(--accent); }
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+    .nav-links a { color: var(--muted); font-weight: 500; font-size: 0.95rem; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .menu-btn {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.4rem 0.7rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    /* Hero */
+    .hero {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 4rem 1.25rem 3rem;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(249, 115, 22, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(249, 115, 22, 0.35);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      margin: 0 0 1rem;
+      line-height: 1.15;
+    }
+    .hero p {
+      color: var(--muted);
+      max-width: 700px;
+      margin: 0 auto 2rem;
+      font-size: 1.1rem;
+    }
+    .install-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 0.65rem 1rem;
+      border-radius: 10px;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+    .install-box code { color: #e2e8f0; font-size: 0.95rem; white-space: nowrap; }
+    .copy-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .copy-btn:hover { background: var(--accent-hover); }
+
+    /* Sections */
+    .container { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    .section-title { font-size: 1.65rem; margin: 2.5rem 0 1rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.35rem;
+    }
+    .card h3 { margin: 0 0 0.5rem; color: var(--accent); font-size: 1.1rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+    /* Tabs */
+    .tabs {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 1rem;
+    }
+    .tab-header {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 0.85rem 1.2rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: rgba(249, 115, 22, 0.08);
+    }
+    .tab-panel { display: none; padding: 1.25rem; }
+    .tab-panel.active { display: block; }
+    pre {
+      margin: 0;
+      background: var(--code-bg);
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88rem; }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 560px; }
+    th, td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--accent); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    td.fast { color: var(--ok); font-weight: 700; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 2rem 1.25rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--surface);
+        flex-direction: column;
+        padding: 1rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .nav-links.open { display: flex; }
+      .menu-btn { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="brand">⚡ <span>Rust</span>Lift</div>
+      <button class="menu-btn" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="#caracteristicas">Características</a>
+        <a href="#ejemplos">Ejemplos</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="badge">Apache 2.0 • Python 3.11+ • Rust Stable</div>
+    <h1>Make existing software faster.</h1>
+    <p>
+      Motor universal en Rust que acelera Python, Django y Django REST Framework
+      mediante serialización JSON directa, consultas SQL-to-JSON sin diccionarios
+      intermedios y fallback automático.
+    </p>
+    <div class="install-box">
+      <code id="installCmd">pip install rustlift rustlift-django rustlift-drf</code>
+      <button class="copy-btn" onclick="copyInstall()">Copiar</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2 class="section-title" id="caracteristicas">Arquitectura y Características</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>JSON Directo (Zero-Copy)</h3>
+        <p>Serializa y deserializa objetos Python directo desde <code>PyAny</code> a <code>PyBytes</code> sin estructuras intermedias, soportando <code>datetime</code>, <code>UUID</code> y <code>Decimal</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Drop-in Django &amp; DRF</h3>
+        <p><code>RustLiftJSONRenderer</code> y <code>RustLiftJSONParser</code> se activan en <code>settings.py</code> con fallback automático y sin alterar permisos.</p>
+      </div>
+      <div class="card">
+        <h3>SQL-to-JSON sin ORM</h3>
+        <p><code>queryset_json_response(qs)</code> y <code>rustlift.sql</code> leen SQLite, PostgreSQL o MySQL directo en Rust fuera del GIL.</p>
+      </div>
+      <div class="card">
+        <h3>Validación y Transformación</h3>
+        <p>Esquemas compilados, filtros, proyecciones, ordenamiento y paralelismo con Rayon controlado por umbrales.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title" id="ejemplos">Guía de Uso e Integración</h2>
+    <div class="tabs">
+      <div class="tab-header">
+        <button class="tab-btn active" onclick="openTab(event, 'tab-drf')">Django / DRF</button>
+        <button class="tab-btn" onclick="openTab(event, 'tab-qs')">QuerySet ORM</button>
+        <button class="tab-btn" onclick="openTab(event, 'tab-py')">Python JSON</button>
+        <button class="tab-btn" onclick="openTab(event, 'tab-sql')">SQL Directo</button>
+      </div>
+      <div id="tab-drf" class="tab-panel active">
+        <pre><code># settings.py
+REST_FRAMEWORK = {
+    "DEFAULT_RENDERER_CLASSES": (
+        "rustlift_drf.RustLiftJSONRenderer",
+        "rest_framework.renderers.BrowsableAPIRenderer",
+    ),
+    "DEFAULT_PARSER_CLASSES": [
+        "rustlift_drf.RustLiftJSONParser",
+    ],
+}
+
+RUSTLIFT = {
+    "ENABLED": True,
+    "JSON_ENGINE": "rust",
+}</code></pre>
+      </div>
+      <div id="tab-qs" class="tab-panel">
+        <pre><code># views.py — Sin escribir SQL crudo
+from rustlift_django import queryset_json_response
+
+def listar_productos(request):
+    qs = Producto.objects.filter(activo=True).values("id", "nombre", "precio")
+    return queryset_json_response(qs)</code></pre>
+      </div>
+      <div id="tab-py" class="tab-panel">
+        <pre><code>import rustlift
+
+data = rustlift.json.loads('{"service": "rustlift", "active": true}')
+raw_bytes = rustlift.json.dumps_bytes(data)
+text = rustlift.json.dumps(data)
+is_valid = rustlift.json.validate('{"ok": true}')</code></pre>
+      </div>
+      <div id="tab-sql" class="tab-panel">
+        <pre><code>import rustlift
+
+# SQLite
+raw = rustlift.sql.query_json_bytes("db.sqlite3", "SELECT id, name FROM items")
+# PostgreSQL
+raw_pg = rustlift.sql.postgres_query_json_bytes("postgres://user:pass@localhost:5432/db", "SELECT id, name FROM items")
+# MySQL
+raw_my = rustlift.sql.mysql_query_json_bytes("mysql://user:pass@localhost:3306/db", "SELECT id, name FROM items")</code></pre>
+      </div>
+    </div>
+
+    <h2 class="section-title" id="benchmarks">Benchmarks Reales Medidos</h2>
+    <p style="color: var(--muted);">Mediana <code>p50</code> en Python 3.12.0 (Windows x86_64) con warm-up previo:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Operación</th>
+            <th>Registros</th>
+            <th>Estándar p50</th>
+            <th>RustLift p50</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>json.dumps</code> vs <code>rustlift.json.dumps</code></td>
+            <td>10,000</td>
+            <td>10.814 ms</td>
+            <td class="fast">4.229 ms</td>
+          </tr>
+          <tr>
+            <td>DRF <code>JSONRenderer</code> vs <code>RustLiftJSONRenderer</code></td>
+            <td>10,000</td>
+            <td>7.325 ms</td>
+            <td class="fast">3.025 ms</td>
+          </tr>
+          <tr>
+            <td>DRF Endpoint Completo (<code>APIView</code>)</td>
+            <td>10,000</td>
+            <td>42.023 ms</td>
+            <td class="fast">27.996 ms</td>
+          </tr>
+          <tr>
+            <td>Python <code>sqlite3+json</code> vs <code>rustlift.sql</code></td>
+            <td>10,000</td>
+            <td>22.839 ms</td>
+            <td class="fast">4.840 ms</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer>
+    RustLift • Licencia Apache 2.0 • Documentación para LLMs disponible en <a href="llms.txt">llms.txt</a>
+  </footer>
+
+  <script>
+    function copyInstall() {
+      const cmd = document.getElementById("installCmd").textContent;
+      navigator.clipboard.writeText(cmd);
+      const btn = document.querySelector(".copy-btn");
+      btn.textContent = "¡Copiado!";
+      setTimeout(() => (btn.textContent = "Copiar"), 1500);
+    }
+    function openTab(evt, id) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      evt.currentTarget.classList.add("active");
+    }
+  </script>
+</body>
+</html>

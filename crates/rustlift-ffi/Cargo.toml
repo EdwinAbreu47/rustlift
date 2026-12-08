@@ -1,0 +1,13 @@
+[package]
+name = "rustlift-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Stable C ABI for RustLift, enabling .NET, Node.js, and Java bindings."
+
+[lib]
+name = "rustlift_ffi"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+rustlift-json.workspace = true

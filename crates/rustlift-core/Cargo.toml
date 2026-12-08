@@ -1,0 +1,9 @@
+[package]
+name = "rustlift-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Core error types, configuration, and shared abstractions for RustLift."
+
+[dependencies]
+thiserror.workspace = true

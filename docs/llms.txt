@@ -1,0 +1,10 @@
+# RustLift
+
+> Universal High-Performance Engine Powered by Rust ("Make existing software faster.")
+
+RustLift acelera aplicaciones Python, Django y Django REST Framework delegando serialización JSON, parsing y consultas SQL-to-JSON a un motor nativo en Rust mediante PyO3.
+
+## Dónde implementarlo en Django / DRF
+1. `settings.py`: configurar `rustlift_drf.RustLiftJSONRenderer` y `rustlift_drf.RustLiftJSONParser` como primeros elementos en `REST_FRAMEWORK`.
+2. Vistas Django: usar `rustlift_django.queryset_json_response(qs)` para acelerar QuerySets sin escribir SQL crudo.
+3. Python directo: `rustlift.json.dumps_bytes(obj)`, `rustlift.json.loads(data)`, `rustlift.sql.query_json_bytes(...)`.

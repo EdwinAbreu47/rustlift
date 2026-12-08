@@ -1,0 +1,8 @@
+pyproject.toml
+rustlift_django/__init__.py
+rustlift_django.egg-info/PKG-INFO
+rustlift_django.egg-info/SOURCES.txt
+rustlift_django.egg-info/dependency_links.txt
+rustlift_django.egg-info/requires.txt
+rustlift_django.egg-info/top_level.txt
+tests/test_django_integration.py

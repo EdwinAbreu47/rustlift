@@ -1,0 +1,9 @@
+Metadata-Version: 2.4
+Name: rustlift-drf
+Version: 0.1.0
+Summary: Optional Django REST Framework integration for RustLift.
+License: Apache-2.0
+Requires-Python: >=3.11
+Requires-Dist: djangorestframework>=3.14
+Requires-Dist: rustlift>=0.1.0
+Requires-Dist: rustlift-django>=0.1.0

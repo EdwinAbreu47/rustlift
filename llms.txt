@@ -1,0 +1,40 @@
+# RustLift
+
+> Universal High-Performance Engine Powered by Rust ("Make existing software faster.")
+
+RustLift acelera aplicaciones Python, Django y Django REST Framework delegando serialización JSON, parsing y consultas SQL-to-JSON a un motor nativo en Rust mediante PyO3.
+
+## Cuándo usar RustLift
+- **APIs Django / DRF** con respuestas JSON medianas o grandes (incluyendo `datetime`, `date`, `time`, `UUID` y `Decimal`).
+- **Consultas SQL de lectura** donde instanciar miles de `dict`s en Python es el cuello de botella (`rustlift.sql`).
+- **Validación y transformación** de colecciones en Rust (`rustlift.validation`, `rustlift.transform`).
+
+## Dónde implementarlo en un proyecto Django / DRF
+1. **`settings.py`**:
+   ```python
+   REST_FRAMEWORK = {
+       "DEFAULT_RENDERER_CLASSES": (
+           "rustlift_drf.RustLiftJSONRenderer",
+           "rest_framework.renderers.BrowsableAPIRenderer",
+       ),
+       "DEFAULT_PARSER_CLASSES": [
+           "rustlift_drf.RustLiftJSONParser",
+       ],
+   }
+   RUSTLIFT = {"ENABLED": True, "JSON_ENGINE": "rust"}
+   ```
+2. **Vistas Django con QuerySet**:
+   ```python
+   from rustlift_django import queryset_json_response
+   return queryset_json_response(Producto.objects.filter(activo=True).values("id", "nombre"))
+   ```
+3. **Uso directo en Python**:
+   - `rustlift.json.loads(data)` / `rustlift.json.dumps(obj)` / `rustlift.json.dumps_bytes(obj)`
+   - `rustlift.sql.query_json_bytes(db_path, sql)` (SQLite)
+   - `rustlift.sql.postgres_query_json_bytes(dsn, sql)` (PostgreSQL)
+   - `rustlift.sql.mysql_query_json_bytes(url, sql)` (MySQL)
+
+## Documentación
+- `docs/index.html`: Documentación web completa.
+- `API.md`: Referencia de funciones y errores.
+- `PERFORMANCE.md`: Benchmarks reproducibles.

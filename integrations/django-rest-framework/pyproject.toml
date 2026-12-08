@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rustlift-drf"
+version = "0.1.0"
+description = "Optional Django REST Framework integration for RustLift."
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+dependencies = ["djangorestframework>=3.14", "rustlift>=0.1.0", "rustlift-django>=0.1.0"]
+
+[tool.setuptools.packages.find]
+include = ["rustlift_drf*"]

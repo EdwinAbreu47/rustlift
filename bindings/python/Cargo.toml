@@ -1,0 +1,20 @@
+[package]
+name = "rustlift-py"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Python bindings for RustLift powered by PyO3."
+
+[lib]
+name = "_rustlift"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3.workspace = true
+rustlift-core.workspace = true
+rustlift-json.workspace = true
+rustlift-validation = { path = "../../crates/rustlift-validation" }
+rustlift-transform = { path = "../../crates/rustlift-transform" }
+rustlift-sql = { path = "../../crates/rustlift-sql" }
+serde.workspace = true
+serde_json.workspace = true

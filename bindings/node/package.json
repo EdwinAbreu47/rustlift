@@ -1,0 +1,7 @@
+{
+  "name": "@rustlift/node",
+  "version": "0.1.0",
+  "description": "TypeScript/Node.js binding contract for RustLift.",
+  "types": "index.d.ts",
+  "license": "Apache-2.0"
+}

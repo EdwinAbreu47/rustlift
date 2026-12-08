@@ -1,0 +1,18 @@
+[package]
+name = "rustlift-json"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "High-performance JSON parsing, serialization, and batch engine for RustLift."
+
+[dependencies]
+rustlift-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+
+[[bench]]
+name = "json_bench"
+harness = false
