@@ -87,7 +87,7 @@ def _build_db_url(scheme: str, settings_dict: dict[str, Any], default_port: int)
 
 
 def execute_queryset_json_bytes(queryset: Any) -> bytes | None:
-    """Execute a parameterless Django QuerySet directly in Rust if supported."""
+    """Execute a Django QuerySet (with or without parameters) directly in Rust if supported."""
     cfg = get_rustlift_settings()
     if not (cfg.get("ENABLED", True) and cfg.get("JSON_ENGINE", "rust") == "rust"):
         return None
@@ -96,19 +96,18 @@ def execute_queryset_json_bytes(queryset: Any) -> bytes | None:
 
         conn = connections[queryset.db]
         sql, params = queryset.query.sql_with_params()
-        if params:
-            return None
+        sql_params = list(params) if params else None
 
         if conn.vendor == "sqlite":
             db_name = str(conn.settings_dict.get("NAME", ""))
             if db_name and db_name != ":memory:":
-                return rustlift.sql.query_json_bytes(db_name, sql)
+                return rustlift.sql.query_json_bytes(db_name, sql, sql_params)
         elif conn.vendor == "postgresql":
             dsn = _build_db_url("postgres", conn.settings_dict, 5432)
-            return rustlift.sql.postgres_query_json_bytes(dsn, sql)
+            return rustlift.sql.postgres_query_json_bytes(dsn, sql, sql_params)
         elif conn.vendor == "mysql":
             url = _build_db_url("mysql", conn.settings_dict, 3306)
-            return rustlift.sql.mysql_query_json_bytes(url, sql)
+            return rustlift.sql.mysql_query_json_bytes(url, sql, sql_params)
     except Exception:
         return None
     return None

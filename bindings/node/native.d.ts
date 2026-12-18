@@ -13,10 +13,10 @@ export declare namespace json {
   export function dumpsBatch(items: Array<any>): Array<string>
 }
 export declare namespace sql {
-  export function queryJsonBytes(dbPath: string, sql: string): Buffer
-  export function queryJson(dbPath: string, sql: string): string
-  export function postgresQueryJsonBytes(dsn: string, sql: string): Buffer
-  export function mysqlQueryJsonBytes(url: string, sql: string): Buffer
+  export function queryJsonBytes(dbPath: string, sql: string, params?: Array<any> | undefined | null): Buffer
+  export function queryJson(dbPath: string, sql: string, params?: Array<any> | undefined | null): string
+  export function postgresQueryJsonBytes(dsn: string, sql: string, params?: Array<any> | undefined | null): Buffer
+  export function mysqlQueryJsonBytes(url: string, sql: string, params?: Array<any> | undefined | null): Buffer
 }
 export declare namespace transform {
   export interface NumericAggregateResult {

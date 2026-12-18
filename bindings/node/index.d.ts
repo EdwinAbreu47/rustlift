@@ -75,9 +75,27 @@ export declare namespace transform {
   export function aggregate(records: object[], field: string): NumericAggregateResult;
 }
 
+export type SqlParamValue = string | number | boolean | null;
+
 export declare namespace sql {
-  export function queryJsonBytes(dbPath: string, sql: string): Uint8Array;
-  export function queryJson(dbPath: string, sql: string): string;
-  export function postgresQueryJsonBytes(dsn: string, sql: string): Uint8Array;
-  export function mysqlQueryJsonBytes(url: string, sql: string): Uint8Array;
+  export function queryJsonBytes(
+    dbPath: string,
+    sql: string,
+    params?: SqlParamValue[] | null,
+  ): Uint8Array;
+  export function queryJson(
+    dbPath: string,
+    sql: string,
+    params?: SqlParamValue[] | null,
+  ): string;
+  export function postgresQueryJsonBytes(
+    dsn: string,
+    sql: string,
+    params?: SqlParamValue[] | null,
+  ): Uint8Array;
+  export function mysqlQueryJsonBytes(
+    url: string,
+    sql: string,
+    params?: SqlParamValue[] | null,
+  ): Uint8Array;
 }

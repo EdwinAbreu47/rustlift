@@ -1,18 +1,102 @@
-//! Direct SQLite-to-JSON byte serialization without intermediate Python dicts.
+//! Direct SQLite, PostgreSQL, and MySQL-to-JSON byte serialization without
+//! intermediate Python dicts.
 
-use rusqlite::{types::ValueRef, Connection, OpenFlags};
+use rusqlite::{
+    types::{ToSqlOutput, Value as SqliteValue, ValueRef},
+    Connection, OpenFlags, ToSql,
+};
 use rustlift_core::{Result, RustLiftError};
 use serde::ser::{SerializeMap, SerializeSeq, Serializer};
 use std::io::Write;
 
-/// Executes a read-only SQLite query and writes the resulting rows as a JSON
-/// array directly into a `Vec<u8>`.
+/// Parameter value supported for parameterized SQL-to-JSON queries.
+#[derive(Debug, Clone)]
+pub enum SqlParam {
+    Null,
+    Bool(bool),
+    Int(i64),
+    Float(f64),
+    Text(String),
+}
+
+impl ToSql for SqlParam {
+    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
+        let val = match self {
+            SqlParam::Null => SqliteValue::Null,
+            SqlParam::Bool(b) => SqliteValue::Integer(i64::from(*b)),
+            SqlParam::Int(i) => SqliteValue::Integer(*i),
+            SqlParam::Float(f) => SqliteValue::Real(*f),
+            SqlParam::Text(s) => SqliteValue::Text(s.clone()),
+        };
+        Ok(ToSqlOutput::Owned(val))
+    }
+}
+
+#[derive(Clone, Copy)]
+enum PlaceholderStyle {
+    QuestionMark,
+    DollarNumbered,
+}
+
+/// Converts Django-style `%s` placeholders (and `%%` escapes) outside single-quoted
+/// string literals into `?` (SQLite/MySQL) or `$1, $2, ...` (PostgreSQL).
+fn rewrite_placeholders(sql: &str, style: PlaceholderStyle) -> String {
+    let mut out = String::with_capacity(sql.len());
+    let mut chars = sql.chars().peekable();
+    let mut in_single_quote = false;
+    let mut idx = 1usize;
+
+    while let Some(c) = chars.next() {
+        if c == '\'' {
+            in_single_quote = !in_single_quote;
+            out.push(c);
+            continue;
+        }
+        if !in_single_quote && c == '%' {
+            match chars.peek() {
+                Some(&'s') => {
+                    chars.next();
+                    match style {
+                        PlaceholderStyle::QuestionMark => out.push('?'),
+                        PlaceholderStyle::DollarNumbered => {
+                            out.push('$');
+                            out.push_str(&idx.to_string());
+                            idx += 1;
+                        }
+                    }
+                    continue;
+                }
+                Some(&'%') => {
+                    chars.next();
+                    out.push('%');
+                    continue;
+                }
+                _ => {}
+            }
+        }
+        out.push(c);
+    }
+    out
+}
+
+/// Executes a read-only SQLite query and writes rows as a JSON array into `Vec<u8>`.
 pub fn query_json_bytes(db_path: &str, sql: &str) -> Result<Vec<u8>> {
+    query_json_bytes_params(db_path, sql, &[])
+}
+
+/// Executes a parameterized read-only SQLite query and writes rows as a JSON array.
+pub fn query_json_bytes_params(db_path: &str, sql: &str, params: &[SqlParam]) -> Result<Vec<u8>> {
     let conn = Connection::open_with_flags(db_path, OpenFlags::SQLITE_OPEN_READ_ONLY)
         .map_err(|e| RustLiftError::InvalidInput(format!("sqlite open error: {e}")))?;
 
+    let prepared_sql = if params.is_empty() {
+        sql.to_string()
+    } else {
+        rewrite_placeholders(sql, PlaceholderStyle::QuestionMark)
+    };
+
     let mut stmt = conn
-        .prepare(sql)
+        .prepare(&prepared_sql)
         .map_err(|e| RustLiftError::InvalidInput(format!("sqlite prepare error: {e}")))?;
 
     let col_names: Vec<String> = stmt.column_names().into_iter().map(str::to_owned).collect();
@@ -25,7 +109,7 @@ pub fn query_json_bytes(db_path: &str, sql: &str) -> Result<Vec<u8>> {
             .map_err(|e| RustLiftError::SerializationError(e.to_string()))?;
 
         let mut rows = stmt
-            .query([])
+            .query(rusqlite::params_from_iter(params.iter()))
             .map_err(|e| RustLiftError::InvalidInput(format!("sqlite query error: {e}")))?;
 
         while let Some(row) = rows
@@ -47,13 +131,43 @@ pub fn query_json_bytes(db_path: &str, sql: &str) -> Result<Vec<u8>> {
 
 /// Executes a PostgreSQL query and writes rows directly as a JSON array into `Vec<u8>`.
 pub fn postgres_query_json_bytes(dsn: &str, sql: &str) -> Result<Vec<u8>> {
-    use postgres::{types::Type, Client, NoTls};
+    postgres_query_json_bytes_params(dsn, sql, &[])
+}
+
+/// Executes a parameterized PostgreSQL query and writes rows directly as a JSON array.
+pub fn postgres_query_json_bytes_params(
+    dsn: &str,
+    sql: &str,
+    params: &[SqlParam],
+) -> Result<Vec<u8>> {
+    use postgres::{
+        types::{ToSql as PgToSql, Type},
+        Client, NoTls,
+    };
 
     let mut client = Client::connect(dsn, NoTls)
         .map_err(|e| RustLiftError::InvalidInput(format!("postgres connect error: {e}")))?;
 
+    let prepared_sql = if params.is_empty() {
+        sql.to_string()
+    } else {
+        rewrite_placeholders(sql, PlaceholderStyle::DollarNumbered)
+    };
+
+    let mut pg_owned: Vec<Box<dyn PgToSql + Sync>> = Vec::with_capacity(params.len());
+    for p in params {
+        match p {
+            SqlParam::Null => pg_owned.push(Box::new(Option::<String>::None)),
+            SqlParam::Bool(b) => pg_owned.push(Box::new(*b)),
+            SqlParam::Int(i) => pg_owned.push(Box::new(*i)),
+            SqlParam::Float(f) => pg_owned.push(Box::new(*f)),
+            SqlParam::Text(s) => pg_owned.push(Box::new(s.clone())),
+        }
+    }
+    let pg_refs: Vec<&(dyn PgToSql + Sync)> = pg_owned.iter().map(|b| b.as_ref()).collect();
+
     let rows = client
-        .query(sql, &[])
+        .query(&prepared_sql, &pg_refs)
         .map_err(|e| RustLiftError::InvalidInput(format!("postgres query error: {e}")))?;
 
     let mut buf = Vec::with_capacity(4096);
@@ -142,7 +256,16 @@ impl<'a> serde::Serialize for PgRowSerialize<'a> {
 
 /// Executes a MySQL query and writes rows directly as a JSON array into `Vec<u8>`.
 pub fn mysql_query_json_bytes(url: &str, sql: &str) -> Result<Vec<u8>> {
-    use mysql::{prelude::Queryable, Pool, Value as MyVal};
+    mysql_query_json_bytes_params(url, sql, &[])
+}
+
+/// Executes a parameterized MySQL query and writes rows directly as a JSON array.
+pub fn mysql_query_json_bytes_params(
+    url: &str,
+    sql: &str,
+    params: &[SqlParam],
+) -> Result<Vec<u8>> {
+    use mysql::{prelude::Queryable, Params, Pool, Value as MyVal};
 
     let pool =
         Pool::new(url).map_err(|e| RustLiftError::InvalidInput(format!("mysql url error: {e}")))?;
@@ -150,8 +273,25 @@ pub fn mysql_query_json_bytes(url: &str, sql: &str) -> Result<Vec<u8>> {
         .get_conn()
         .map_err(|e| RustLiftError::InvalidInput(format!("mysql connect error: {e}")))?;
 
+    let prepared_sql = if params.is_empty() {
+        sql.to_string()
+    } else {
+        rewrite_placeholders(sql, PlaceholderStyle::QuestionMark)
+    };
+
+    let my_params: Vec<MyVal> = params
+        .iter()
+        .map(|p| match p {
+            SqlParam::Null => MyVal::NULL,
+            SqlParam::Bool(b) => MyVal::Int(i64::from(*b)),
+            SqlParam::Int(i) => MyVal::Int(*i),
+            SqlParam::Float(f) => MyVal::Double(*f),
+            SqlParam::Text(s) => MyVal::Bytes(s.as_bytes().to_vec()),
+        })
+        .collect();
+
     let result = conn
-        .query_iter(sql)
+        .exec_iter(&prepared_sql, Params::Positional(my_params))
         .map_err(|e| RustLiftError::InvalidInput(format!("mysql query error: {e}")))?;
 
     let col_names: Vec<String> = result
@@ -255,27 +395,28 @@ mod tests {
     use super::*;
 
     #[test]
-    fn query_json_bytes_reads_sqlite_file() {
+    fn query_json_bytes_reads_sqlite_file_and_supports_params() {
         let dir = std::env::temp_dir();
         let db_path = dir.join("rustlift_sql_unit_test.db");
         let _ = std::fs::remove_file(&db_path);
 
         let conn = Connection::open(&db_path).unwrap();
         conn.execute(
-            "CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT, price REAL)",
+            "CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT, price REAL, active INTEGER)",
             [],
         )
         .unwrap();
         conn.execute(
-            "INSERT INTO items (id, name, price) VALUES (1, 'alpha', 9.5)",
+            "INSERT INTO items (id, name, price, active) VALUES (1, 'alpha', 9.5, 1), (2, 'beta', 4.0, 0)",
             [],
         )
         .unwrap();
         drop(conn);
 
-        let bytes = query_json_bytes(
+        let bytes = query_json_bytes_params(
             db_path.to_str().unwrap(),
-            "SELECT id, name, price FROM items",
+            "SELECT id, name, price FROM items WHERE active = %s AND name LIKE '%%lph%%'",
+            &[SqlParam::Bool(true)],
         )
         .unwrap();
         let json_str = std::str::from_utf8(&bytes).unwrap();
