@@ -1,6 +1,6 @@
 {
   "name": "rustlift",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Universal high-performance engine for TypeScript, Node.js, and WebAssembly powered by Rust.",
   "license": "Apache-2.0",
   "main": "index.js",
