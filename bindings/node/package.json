@@ -1,7 +1,81 @@
 {
-  "name": "@rustlift/node",
+  "name": "rustlift",
   "version": "0.1.0",
-  "description": "TypeScript/Node.js binding contract for RustLift.",
+  "description": "Universal high-performance engine for TypeScript, Node.js, and WebAssembly powered by Rust.",
+  "license": "Apache-2.0",
+  "main": "index.js",
   "types": "index.d.ts",
-  "license": "Apache-2.0"
+  "browser": "./wasm/index.js",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "browser": "./wasm/index.js",
+      "import": "./index.mjs",
+      "require": "./index.js",
+      "default": "./index.js"
+    },
+    "./wasm": {
+      "types": "./wasm/index.d.ts",
+      "import": "./wasm/index.js",
+      "default": "./wasm/index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.mjs",
+    "index.d.ts",
+    "native.js",
+    "native.d.ts",
+    "*.node",
+    "wasm/package.json",
+    "wasm/index.js",
+    "wasm/index.d.ts",
+    "wasm/pkg/*.js",
+    "wasm/pkg/*.d.ts",
+    "wasm/pkg/*.wasm",
+    "README.md"
+  ],
+  "napi": {
+    "name": "rustlift",
+    "triples": {
+      "defaults": true,
+      "additional": [
+        "aarch64-apple-darwin",
+        "aarch64-unknown-linux-gnu"
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "rust",
+    "napi",
+    "wasm",
+    "json",
+    "validation",
+    "transform",
+    "performance",
+    "typescript"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/edwin010245/RUSTLIFT.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build:native": "napi build --platform --release --js native.js --dts native.d.ts",
+    "build:native:debug": "napi build --platform --js native.js --dts native.d.ts",
+    "build:wasm": "wasm-pack build ../wasm --target web --out-dir ../node/wasm/pkg && node -e \"require('fs').rmSync('wasm/pkg/.gitignore',{force:true})\"",
+    "build": "npm run build:native && npm run build:wasm",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^2.18.4",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
 }

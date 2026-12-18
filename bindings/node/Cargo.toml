@@ -1,0 +1,22 @@
+[package]
+name = "rustlift-node"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Node.js native N-API bindings for RustLift."
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+napi.workspace = true
+napi-derive.workspace = true
+serde_json.workspace = true
+rustlift-core.workspace = true
+rustlift-json.workspace = true
+rustlift-validation.workspace = true
+rustlift-transform.workspace = true
+rustlift-sql.workspace = true
+
+[build-dependencies]
+napi-build.workspace = true

@@ -9,6 +9,8 @@ members = [
     "crates/rustlift-ffi",
     "crates/rustlift-sql",
     "bindings/python",
+    "bindings/node",
+    "bindings/wasm",
 ]
 
 [workspace.package]
@@ -22,9 +24,18 @@ serde_json = "1.0"
 thiserror = "2.0"
 criterion = "0.5"
 pyo3 = { version = "0.23", features = ["extension-module"] }
+napi = { version = "2.16", default-features = false, features = ["napi8", "serde-json"] }
+napi-derive = "2.16"
+napi-build = "2.1"
+wasm-bindgen = "0.2"
+serde-wasm-bindgen = "0.6"
+js-sys = "0.3"
 rayon = "1.10"
 regex = "1.11"
 rusqlite = { version = "0.32", features = ["bundled"] }
 rustlift-core = { path = "crates/rustlift-core" }
 rustlift-json = { path = "crates/rustlift-json" }
 rustlift-parallel = { path = "crates/rustlift-parallel" }
+rustlift-validation = { path = "crates/rustlift-validation" }
+rustlift-transform = { path = "crates/rustlift-transform" }
+rustlift-sql = { path = "crates/rustlift-sql" }

@@ -1,0 +1,9 @@
+src/
+tests/
+node_modules/
+Cargo.toml
+build.rs
+tsconfig.json
+package-lock.json
+!wasm/pkg/
+!*.node
