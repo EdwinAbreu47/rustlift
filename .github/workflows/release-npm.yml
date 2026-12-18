@@ -96,14 +96,18 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          pattern: bindings-*
+          pattern: bindings-*-*
           merge-multiple: true
           path: bindings/node
 
-      - name: Organize WASM artifacts
+      - uses: actions/download-artifact@v4
+        with:
+          name: bindings-wasm
+          path: bindings/node/wasm/pkg
+
+      - name: Clean generated WASM metadata
         run: |
-          mkdir -p bindings/node/wasm/pkg
-          mv bindings/node/rustlift_wasm* bindings/node/wasm/pkg/ || true
+          rm -f bindings/node/wasm/pkg/package.json bindings/node/wasm/pkg/.gitignore bindings/node/wasm/pkg/README.md
 
       - name: Publish to npm
         working-directory: bindings/node
