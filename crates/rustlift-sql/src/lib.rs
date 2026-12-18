@@ -260,11 +260,7 @@ pub fn mysql_query_json_bytes(url: &str, sql: &str) -> Result<Vec<u8>> {
 }
 
 /// Executes a parameterized MySQL query and writes rows directly as a JSON array.
-pub fn mysql_query_json_bytes_params(
-    url: &str,
-    sql: &str,
-    params: &[SqlParam],
-) -> Result<Vec<u8>> {
+pub fn mysql_query_json_bytes_params(url: &str, sql: &str, params: &[SqlParam]) -> Result<Vec<u8>> {
     use mysql::{prelude::Queryable, Params, Pool, Value as MyVal};
 
     let pool =
